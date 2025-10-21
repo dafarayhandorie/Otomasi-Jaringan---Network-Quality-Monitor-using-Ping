@@ -1,63 +1,39 @@
-# Otomasi-Jaringan---Network-Quality-Monitor-using-Ping
-Ping ke target (misalnya Google DNS 8.8.8.8 atau situs web yang lain) secara berkala untuk Mengukur latency rata-rata, Menghitung packet loss percentage, dan Menampilkan status koneksi (baik, lambat, atau tidak stabil).
+Network Quality Monitor (Ping-Based)
+Program ini merupakan alat monitoring sederhana berbasis Python untuk mengukur kualitas koneksi jaringan menggunakan perintah ping.
+Skrip akan menampilkan informasi latency rata-rata (ms), packet loss (%), serta status kualitas jaringan secara real-time dengan pembaruan setiap 5 detik.
 
-import os
-import time
-import statistics
-import subprocess
+🧠 Fitur Utama
+🔍 Monitoring otomatis koneksi ke host (default: 8.8.8.8 / Google DNS).
+📊 Perhitungan latency rata-rata (ms) dari hasil ping.
+📉 Deteksi packet loss untuk menilai kestabilan jaringan.
+🧠 Klasifikasi kualitas jaringan berdasarkan latency dan loss:
+🟢 Koneksi baik
+🟡 Cukup stabil
+🟠 Lambat
+⚠️ Sangat buruk
+❌ Tidak ada koneksi
+⚙️ Cara Kerja
 
-def ping_host(host="8.8.8.8", count=4):
-    """Melakukan ping ke host dan mengembalikan waktu respon (ms)."""
-    try:
-        output = subprocess.check_output(
-            ["ping", "-c", str(count), host],
-            stderr=subprocess.STDOUT,
-            universal_newlines=True
-        )
+Program menjalankan perintah ping ke host target sebanyak 4 kali (count=4).
+Dari hasil ping, program mengambil nilai time=XX ms untuk menghitung rata-rata waktu respon.
+Jika ada paket hilang, dihitung persentase packet loss.
+Berdasarkan hasil tersebut, ditentukan status kualitas koneksi.
+Proses akan berulang setiap 5 detik untuk memantau jaringan secara berkelanjutan.
 
-        # Ambil waktu respon (time=XX ms)
-        times = []
-        for line in output.splitlines():
-            if "time=" in line:
-                time_ms = float(line.split("time=")[1].split()[0])
-                times.append(time_ms)
+🧩 Persyaratan
+Pastikan sistem kamu memenuhi persyaratan berikut:
+Sistem operasi Linux / macOS / WSL (karena menggunakan perintah ping -c)
+Python 3.8.2 sudah terpasang
+Akses ke terminal untuk menjalankan perintah ping
 
-        if not times:
-            return None, 100  # Semua packet hilang
+💻 Cara Menjalankan
+Jalankan program
+python3 network_monitor.py
 
-        avg_time = statistics.mean(times)
-        loss = 100 - (len(times) / count * 100)
-        return avg_time, loss
+Hasil output contoh
 
-    except subprocess.CalledProcessError:
-        return None, 100  # Tidak ada koneksi
+📶 Monitoring kualitas koneksi ke 8.8.8.8
 
-
-def check_connection_quality(latency, loss):
-    """Menentukan kualitas jaringan berdasarkan latency dan packet loss."""
-    if latency is None:
-        return "❌ Tidak ada koneksi"
-    elif loss > 50:
-        return "⚠️ Jaringan sangat buruk"
-    elif latency > 150:
-        return "🟠 Jaringan lambat"
-    elif latency <= 80 and loss <= 10:
-        return "🟢 Koneksi baik"
-    else:
-        return "🟡 Koneksi cukup stabil"
-
-
-def main():
-    host = "8.8.8.8"
-    print(f"📶 Monitoring kualitas koneksi ke {host}\n")
-
-    while True:
-        avg_latency, packet_loss = ping_host(host)
-        status = check_connection_quality(avg_latency, packet_loss)
-
-        print(f"Latency: {avg_latency} ms | Packet Loss: {packet_loss}% | Status: {status}")
-        time.sleep(5)  # Interval setiap 5 detik
-
-
-if __name__ == "__main__":
-    main()
+Latency: 32.5 ms | Packet Loss: 0.0% | Status: 🟢 Koneksi baik
+Latency: 55.3 ms | Packet Loss: 0.0% | Status: 🟢 Koneksi baik
+Latency: 160.2 ms | Packet Loss: 0.0% | Status: 🟠 Jaringan lambat
